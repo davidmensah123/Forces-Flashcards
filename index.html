@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forces & Momentum Flashcards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* Custom scrollbars for inside the scrollable card backs */
+        .card-back::-webkit-scrollbar {
+            width: 4px;
+        }
+        .card-back::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .card-back::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 font-sans text-slate-900">
+
+    <div class="max-w-2xl w-full">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <p class="text-slate-500 font-bold tracking-widest uppercase text-sm">
+                Unit 3: Forces & Momentum
+            </p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 h-2 rounded-full mb-8 overflow-hidden">
+            <div id="progress-bar" class="bg-violet-600 h-full transition-all duration-500 ease-out" style="width: 5%"></div>
+        </div>
+
+        <!-- Card Section -->
+        <div class="relative h-96 perspective-1000 group">
+            <div id="flashcard-inner" class="relative w-full h-full transform-style-3d cursor-pointer">
+                
+                <!-- Front of Card -->
+                <div class="absolute w-full h-full backface-hidden bg-white rounded-3xl shadow-xl border border-slate-200 flex flex-col items-center justify-center p-8 text-center">
+                    <div id="card-icon-front" class="absolute top-6 left-6 text-violet-100">
+                        <!-- Icon injected by JS -->
+                    </div>
+                    <span id="card-category" class="text-xs font-bold text-violet-600 bg-violet-50 px-3 py-1 rounded-full mb-4 uppercase tracking-wider">
+                        Laws of Motion
+                    </span>
+                    <h2 id="card-question" class="text-2xl md:text-3xl font-semibold leading-tight text-slate-800 px-4">
+                        Loading...
+                    </h2>
+                    <p class="absolute bottom-6 text-slate-400 text-sm font-medium">
+                        Tap to reveal answer
+                    </p>
+                </div>
+
+                <!-- Back of Card -->
+                <div class="absolute w-full h-full backface-hidden bg-violet-600 text-white rounded-3xl shadow-xl flex flex-col items-center justify-center p-8 text-center rotate-y-180 overflow-hidden">
+                    <div id="card-answer-container" class="card-back w-full max-w-md overflow-y-auto max-h-full py-4 px-2">
+                        <p id="card-answer" class="text-lg md:text-xl whitespace-pre-wrap leading-relaxed">
+                            Loading...
+                        </p>
+                    </div>
+                    <p class="absolute bottom-6 text-violet-200 text-sm font-medium">
+                        Tap to flip back
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center justify-between mt-10">
+            <button id="prev-btn" class="p-4 bg-white rounded-full shadow-md hover:shadow-lg hover:bg-slate-50 transition-all text-slate-600 active:scale-95" aria-label="Previous flashcard">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <div class="flex flex-col items-center">
+                <span id="counter" class="text-slate-500 font-mono text-lg">
+                    1 / 20
+                </span>
+                <button id="restart-btn" class="mt-2 text-xs flex items-center gap-1 text-violet-600 hover:text-violet-800 font-semibold uppercase tracking-tighter">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                    RESTART
+                </button>
+            </div>
+
+            <button id="next-btn" class="p-4 bg-violet-600 rounded-full shadow-md hover:shadow-lg hover:bg-violet-700 transition-all text-white active:scale-95" aria-label="Next flashcard">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+        <!-- Footer Info Grid -->
+        <div class="mt-12 grid grid-cols-2 gap-4 text-center text-xs text-slate-400 uppercase tracking-widest font-bold">
+            <div class="p-3 border border-slate-200 rounded-xl">Newton's Laws</div>
+            <div class="p-3 border border-slate-200 rounded-xl">Equilibrium & FBDs</div>
+            <div class="p-3 border border-slate-200 rounded-xl">Conservation of p</div>
+            <div class="p-3 border border-slate-200 rounded-xl">Impulse & Car Safety</div>
+        </div>
+    </div>
+
+    <script>
+        const flashcards = [
+            {
+                category: "Newton's Laws",
+                question: "State Newton's First Law of Motion.",
+                answer: "An object will remain at rest or continue to move with constant velocity unless acted upon by a net (resultant) external force.\n\nOften called the Law of Inertia.",
+                icon: 'anchor'
+            },
+            {
+                category: "Newton's Laws",
+                question: "State Newton's Second Law of Motion.",
+                answer: "The rate of change of momentum of an object is directly proportional to the resultant force acting on it, and takes place in the direction of that force.\n\nF = Δp / Δt\n(F = ma when mass is constant).",
+                icon: 'activity'
+            },
+            {
+                category: "Newton's Laws",
+                question: "State Newton's Third Law of Motion.",
+                answer: "When object A exerts a force on object B, object B simultaneously exerts an equal and opposite force of the same type on object A.\n\nPairs have same magnitude, same type, opposite direction, but act on DIFFERENT objects.",
+                icon: 'arrows'
+            },
+            {
+                category: "Resultant Force",
+                question: "What is a Resultant Force and how is it calculated?",
+                answer: "The single overall force acting on an object obtained by combining all individual forces vectorially.\n\nFor coplanar forces, resolve into perpendicular components (Fx and Fy) and combine using:\nF = √ (Fx² + Fy²)",
+                icon: 'crosshair'
+            },
+            {
+                category: "Free-Body Diagrams",
+                question: "What is a Free-Body Diagram (FBD)?",
+                answer: "A representation showing a single isolated object with all external forces acting ON it shown as labeled vector arrows.\n\nThe arrows originate from the center of mass pointing in the direction of the forces.",
+                icon: 'box'
+            },
+            {
+                category: "Translational Equilibrium",
+                question: "Define Translational Equilibrium.",
+                answer: "A state where the vector sum of all forces acting on an object is zero.\n\nResultant force = 0\nObject travels with constant velocity (or is stationary).",
+                icon: 'scale'
+            },
+            {
+                category: "Translational Equilibrium",
+                question: "How do you verify equilibrium using three coplanar forces?",
+                answer: "If three coplanar forces act on a body in equilibrium:\n\n1. Resolving forces in any direction equals zero.\n2. When represented tip-to-tail, the force vectors must form a closed triangle.",
+                icon: 'scale'
+            },
+            {
+                category: "Momentum",
+                question: "Define Linear Momentum and state its units.",
+                answer: "The product of an object's mass and its velocity.\n\np = mv\n\nIt is a vector quantity. Units are kg m s⁻¹ or N s.",
+                icon: 'activity'
+            },
+            {
+                category: "Conservation of Momentum",
+                question: "State the Principle of Conservation of Momentum.",
+                answer: "The total linear momentum of a closed (isolated) system remains constant, provided no external resultant forces act on the system.\n\nTotal initial momentum = Total final momentum",
+                icon: 'shield'
+            },
+            {
+                category: "Conservation of Momentum",
+                question: "What is an Elastic Collision?",
+                answer: "A collision in which BOTH total linear momentum and total kinetic energy are conserved.\n\nNo kinetic energy is dissipated as thermal energy, sound, or permanent deformation.",
+                icon: 'arrows'
+            },
+            {
+                category: "Conservation of Momentum",
+                question: "What is an Inelastic Collision?",
+                answer: "A collision in which total linear momentum is conserved, but total kinetic energy is NOT conserved.\n\nSome kinetic energy is converted into heat, sound, or work done in permanently deforming the objects.",
+                icon: 'arrows'
+            },
+            {
+                category: "Rate of Change of Momentum",
+                question: "Define Impulse and its relationship to momentum.",
+                answer: "Impulse is the product of the average force acting on an object and the time interval for which it acts.\n\nImpulse = F × Δt = Δp (Change in momentum)\n\nUnits: N s or kg m s⁻¹.",
+                icon: 'activity'
+            },
+            {
+                category: "Rate of Change of Momentum",
+                question: "How is Impulse found from a Force-Time graph?",
+                answer: "Impulse is represented by the area under a Force-Time (F-t) graph.",
+                icon: 'box'
+            },
+            {
+                category: "Applications of Momentum",
+                question: "Explain the momentum conservation in Rocket Propulsion.",
+                answer: "The rocket expels exhaust gases at high speed downwards, giving the gas downward momentum.\n\nTo conserve total momentum, the rocket body must gain an equal and opposite upward momentum, generating upward thrust.",
+                icon: 'shield'
+            },
+            {
+                category: "Car Safety",
+                question: "Using momentum physics, explain how Crumple Zones protect passengers.",
+                answer: "Crumple zones deform plastically on impact, extending the collision duration (Δt) over which momentum is lost.\n\nSince Force = Δp / Δt, a larger duration (Δt) results in a smaller average impact force on the cabin.",
+                icon: 'shield'
+            },
+            {
+                category: "Car Safety",
+                question: "How do Seatbelts reduce injuries during a crash?",
+                answer: "Seatbelts stretch slightly to increase the deceleration distance and time (Δt) of the passenger.\n\nThis reduces the average rate of change of momentum, significantly lowering the force acting on the passenger's chest.",
+                icon: 'shield'
+            },
+            {
+                category: "Car Safety",
+                question: "Explain the physical mechanism of Airbags.",
+                answer: "Airbags rapidly inflate and deflate on contact, increasing the contact time (Δt) of the passenger's head collision.\n\nThis decreases the impact force and spreads the force over a wider surface area of the skull, reducing local pressure.",
+                icon: 'shield'
+            },
+            {
+                category: "Resultant Force",
+                question: "What is the relationship between Weight, Mass, and Gravitational Field Strength?",
+                answer: "Weight is the force of gravitational pull on a mass.\n\nW = mg\n\nUnlike mass (constant), weight varies depending on the local gravitational field strength (g).",
+                icon: 'crosshair'
+            },
+            {
+                category: "Newton's Laws",
+                question: "Explain 'Inertia' and how it scales.",
+                answer: "Inertia is the inherent tendency of an object to resist changes to its state of rest or motion.\n\nMass is the quantitative measure of an object's inertia. Greater mass equals greater resistance to acceleration.",
+                icon: 'anchor'
+            },
+            {
+                category: "Applications of Momentum",
+                question: "What is the physical significance of a 'Closed System' in mechanics?",
+                answer: "A system in which no external forces act. Only internal forces (interactions between internal constituents) are present.\n\nTotal momentum, energy, and charge are conserved in closed systems.",
+                icon: 'box'
+            }
+        ];
+
+        const icons = {
+            anchor: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7H5a7 7 0 0 0 7 7z"/><path d="M12 2v13"/><circle cx="12" cy="5" r="3"/></svg>',
+            activity: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+            arrows: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
+            crosshair: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="2" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>',
+            box: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+            scale: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M16 7h4"/><path d="M4 7h4"/><path d="M4 17h16"/><path d="M5 22h14"/></svg>',
+            shield: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+        };
+
+        let currentIndex = 0;
+        let isFlipped = false;
+
+        const innerCard = document.getElementById('flashcard-inner');
+        const questionEl = document.getElementById('card-question');
+        const answerEl = document.getElementById('card-answer');
+        const categoryEl = document.getElementById('card-category');
+        const iconContainer = document.getElementById('card-icon-front');
+        const progressBar = document.getElementById('progress-bar');
+        const counterEl = document.getElementById('counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function updateUI() {
+            const card = flashcards[currentIndex];
+            
+            if (isFlipped) {
+                innerCard.classList.remove('rotate-y-180');
+                isFlipped = false;
+                setTimeout(() => setCardContent(card), 200);
+            } else {
+                setCardContent(card);
+            }
+
+            const progressPercent = ((currentIndex + 1) / flashcards.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            counterEl.textContent = `${currentIndex + 1} / ${flashcards.length}`;
+        }
+
+        function setCardContent(card) {
+            questionEl.textContent = card.question;
+            answerEl.textContent = card.answer;
+            categoryEl.textContent = card.category;
+            iconContainer.innerHTML = icons[card.icon] || icons.box;
+        }
+
+        innerCard.addEventListener('click', () => {
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                innerCard.classList.add('rotate-y-180');
+            } else {
+                innerCard.classList.remove('rotate-y-180');
+            }
+        });
+
+        nextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentIndex = (currentIndex + 1) % flashcards.length;
+            updateUI();
+        });
+
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            currentIndex = (currentIndex - 1 + flashcards.length) % flashcards.length;
+            updateUI();
+        });
+
+        restartBtn.addEventListener('click', () => {
+            currentIndex = 0;
+            updateUI();
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>
